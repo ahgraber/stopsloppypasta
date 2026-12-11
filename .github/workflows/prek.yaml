@@ -1,0 +1,43 @@
+---
+# Runs the hooks in .pre-commit-config.yaml on the files a PR or push changed.
+# The job name `prek` is the status check a ruleset can require.
+name: "prek"
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+  # Also checks pushes to main, which catches commits that bypassed a PR.
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  prek:
+    name: prek
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the diff base must be in the clone
+          persist-credentials: false
+
+      # Hooks with `language: system` (for example prettier) need their tool installed in an earlier step.
+      - name: Run hooks on changed files
+        uses: j178/prek-action@7b101f8338a08d2bd6fdb3625e4e7692428763a3 # v3.1.1
+        with:
+          # A PR is checked against its base branch, a push against the commit before it,
+          # and a manual run against every file.
+          extra-args: >-
+            ${{ github.event_name == 'pull_request'
+                && format('--from-ref=origin/{0} --to-ref=HEAD', github.base_ref)
+                || github.event_name == 'push'
+                && format('--from-ref={0} --to-ref=HEAD', github.event.before)
+                || '--all-files' }}

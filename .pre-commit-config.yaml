@@ -1,8 +1,6 @@
 ---
-# renovate: datasource=github-tags depName=pre-commit/pre-commit-hooks
-#
-# See https://pre-commit.com for more information
-# See https://pre-commit.com/hooks.html for more hooks
+# Run these hooks with `prek`: https://github.com/j178/prek
+# prek reads this file; see https://pre-commit.com/hooks.html for more hooks
 
 default_install_hook_types:
   - pre-commit
@@ -17,7 +15,7 @@ default_stages:
 
 exclude: |
   (?x)^(
-    ^.*(copier-answers\.ya?ml)$
+    ^.*(copier-answers\.ya?ml)$ |
     ^.*\.rej$
   )$
 
@@ -90,7 +88,7 @@ repos:
       #   stages: [pre-commit]
   # renovate: datasource=github-tags depName=sirosen/texthooks
   - repo: https://github.com/sirosen/texthooks
-    rev: "0.7.1"
+    rev: "1.0.0"
     hooks:
       - id: fix-smartquotes
         stages: [pre-commit]
@@ -101,16 +99,34 @@ repos:
     rev: "v8.30.1"
     hooks:
       - id: gitleaks
+  # # renovate: datasource=github-tags depName=betterleaks/betterleaks
+  # - repo: https://github.com/betterleaks/betterleaks
+  #   rev: "v1.1.0"
+  # renovate: datasource=github-tags depName=python-jsonschema/check-jsonschema
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: "0.39.0"
+    hooks:
+      - id: check-github-workflows
+      # check-github-workflows does not cover composite actions
+      - id: check-github-actions
+  # Lint: GitHub Actions security posture (unpinned actions, excessive
+  # permissions, credential persistence, template injection, cache poisoning).
+  # check-jsonschema above only validates shape, not security.
+  # renovate: datasource=github-tags depName=zizmorcore/zizmor-pre-commit
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: "v1.32.0"
+    hooks:
+      - id: zizmor
   # renovate: datasource=github-tags depName=stefmolin/exif-stripper
   - repo: https://github.com/stefmolin/exif-stripper
-    rev: 1.2.0
+    rev: 1.3.1
     hooks:
       - id: strip-exif
         name: Strip exif metadata from images
         stages: [pre-commit]
   # renovate: datasource=github-tags depName=commitizen-tools/commitizen
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v4.18.1
+    rev: v4.19.4
     hooks:
       - id: commitizen
         language: python
@@ -143,7 +159,6 @@ repos:
           # - mdformat-tables # now included in mdformat-gfm
           - mdformat-toc
           - mdformat-config
-          - mdformat-ruff
           # - mdformat-shfmt # disable until can pass args (ref: https://github.com/hukkin/mdformat-shfmt/issues/7)
           - mdformat-simple-breaks
   # renovate: datasource=github-tags depName=rvben/rumdl-pre-commit
@@ -152,11 +167,11 @@ repos:
     hooks:
       # - id: rumdl      # Lint only (fails on issues)
       #   stages: [pre-commit]
-      - id: rumdl-fmt  # Auto-format (fixes what it can)
+      - id: rumdl-fmt # Auto-format (fixes what it can)
         stages: [pre-commit]
   # renovate: datasource=github-tags depName=biomejs/pre-commit
   - repo: https://github.com/biomejs/pre-commit
-    rev: v2.5.15
+    rev: v2.6.9
     hooks:
       - id: biome-check
         stages: [pre-commit]
@@ -173,11 +188,13 @@ repos:
   ### In this case, comment out this block until ".typos.toml" has been committed successfully
   # renovate: datasource=github-tags depName=crate-ci/typos
   - repo: https://github.com/crate-ci/typos
-    rev: "v1.50.3"
+    rev: "v1.52.2"
     hooks:
       - id: typos
         name: Spellcheck with Typos
-        args: ["--config", ".typos.toml"]
+        # `args` replaces the hook's default `[--write-changes, --force-exclude]` rather than appending to it.
+        # `--force-exclude` is repeated so `.typos.toml`'s exclusions still apply to explicitly-passed files.
+        args: ["--force-exclude", "--config", ".typos.toml"]
         exclude: |
           (?x)^(
             ^.*(typos\.toml)$ |
