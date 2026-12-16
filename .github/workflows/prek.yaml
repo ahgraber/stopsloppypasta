@@ -31,7 +31,7 @@ jobs:
 
       # Hooks with `language: system` (for example prettier) need their tool installed in an earlier step.
       - name: Run hooks on changed files
-        uses: j178/prek-action@7b101f8338a08d2bd6fdb3625e4e7692428763a3 # v3.1.1
+        uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
         with:
           # A PR is checked against its base branch, a push against the commit before it,
           # and a manual run against every file.
